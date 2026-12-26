@@ -367,13 +367,7 @@ public final class UserProviderPluginLoader: @unchecked Sendable {
         guard let resourceBundle = self.resourceBundle else {
             throw ProviderPluginError.load(CodexBarCoreResources.missingBundleMessage)
         }
-        guard let resourceURL = resourceBundle.url(
-            forResource: "sucrase-\(Self.sucraseVersion).min",
-            withExtension: "js")
-        else {
-            throw ProviderPluginError.load("bundled Sucrase \(Self.sucraseVersion) resource was not found")
-        }
-        let sucraseSource = try String(contentsOf: resourceURL, encoding: .utf8)
+        let sucraseSource = try BundledSucrase.load(from: resourceBundle)
         let output = switch ProviderPluginRuntime.resolveEngineKind(.automatic) {
         case .automatic:
             preconditionFailure("automatic plugin engine selection must be resolved")
@@ -386,7 +380,7 @@ public final class UserProviderPluginLoader: @unchecked Sendable {
         return (output, cacheURL, false)
     }
 
-    private static func transpileTypeScriptWithJavaScriptCore(
+    static func transpileTypeScriptWithJavaScriptCore(
         source: String,
         sucraseSource: String) throws -> String
     {

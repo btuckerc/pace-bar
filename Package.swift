@@ -54,6 +54,7 @@ let package = Package(
     ],
     targets: {
         var targets: [Target] = [
+            .systemLibrary(name: "CZlib", providers: [.apt(["zlib1g-dev"])]),
             .target(
                 name: "CQuickJS",
                 path: "Sources/CQuickJS",
@@ -76,11 +77,13 @@ let package = Package(
                 name: "CodexBarCore",
                 dependencies: [
                     "CQuickJS",
+                    "CZlib",
                     .target(name: "CSQLite3", condition: .when(platforms: [.linux])),
                     .product(name: "Crypto", package: "swift-crypto"),
                     .product(name: "Logging", package: "swift-log"),
                     .product(name: "SweetCookieKit", package: "SweetCookieKit"),
                 ],
+                exclude: ["Resources/Plugins/sucrase-3.35.1.min.js"],
                 resources: [
                     .process("Resources"),
                 ],

@@ -565,16 +565,16 @@ if [[ ! -d "$APP/Contents/Resources/KeyboardShortcuts_KeyboardShortcuts.bundle" 
   exit 1
 fi
 
-# The helper CLI resolves CodexBarCore resources beside its executable. Keep a
-# dedicated copy in Helpers; the app copy above remains in Contents/Resources.
-CORE_RESOURCE_BUNDLE="${PREFERRED_BUILD_DIR}/CodexBar_CodexBarCore.bundle"
+# The CLI probes beside its executable. Share the signed app resource bundle.
+CORE_RESOURCE_BUNDLE="$APP/Contents/Resources/CodexBar_CodexBarCore.bundle"
 if [[ ! -d "$CORE_RESOURCE_BUNDLE" ]]; then
-  echo "ERROR: Missing CodexBarCore SwiftPM resource bundle for CodexBarCLI." >&2
-  echo "Expected: ${CORE_RESOURCE_BUNDLE}" >&2
+  echo "ERROR: Missing CodexBarCore SwiftPM resource bundle." >&2
   exit 1
 fi
-rm -rf "$APP/Contents/Helpers/CodexBar_CodexBarCore.bundle"
-cp -R "$CORE_RESOURCE_BUNDLE" "$APP/Contents/Helpers/"
+# Incremental SwiftPM builds may retain resources excluded since the last build.
+find "$CORE_RESOURCE_BUNDLE" -type f -name 'sucrase-*.min.js' -delete
+ln -s ../Resources/CodexBar_CodexBarCore.bundle "$APP/Contents/Helpers/CodexBar_CodexBarCore.bundle"
+python3 "$ROOT/Scripts/pack-sucrase.py" --app "$APP"
 
 # Ensure contents are writable before stripping attributes and signing.
 chmod -R u+w "$APP"
@@ -586,9 +586,6 @@ find "$APP" -name '._*' -delete
 # Sign helper binaries if present
 if [[ -f "${APP}/Contents/Helpers/CodexBarCLI" ]]; then
   codesign "${CODESIGN_ARGS[@]}" "${APP}/Contents/Helpers/CodexBarCLI"
-fi
-if [[ -d "${APP}/Contents/Helpers/CodexBar_CodexBarCore.bundle" ]]; then
-  codesign "${CODESIGN_ARGS[@]}" "${APP}/Contents/Helpers/CodexBar_CodexBarCore.bundle"
 fi
 if [[ -f "${APP}/Contents/Helpers/CodexBarClaudeWatchdog" ]]; then
   codesign "${CODESIGN_ARGS[@]}" "${APP}/Contents/Helpers/CodexBarClaudeWatchdog"

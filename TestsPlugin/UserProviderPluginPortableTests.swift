@@ -21,18 +21,45 @@ struct UserProviderPluginPortableTests {
     }
 
     @Test
-    func `QuickJS executes the bundled Sucrase transform`() throws {
+    func `packed Sucrase is the sole resource and matches the vendored source byte for byte`() throws {
         let bundle = try #require(CodexBarCoreResources.bundle)
-        let resourceURL = try #require(bundle.url(
-            forResource: "sucrase-3.35.1.min",
-            withExtension: "js"))
-        let sucraseSource = try String(contentsOf: resourceURL, encoding: .utf8)
+        #expect(bundle.url(forResource: BundledSucrase.name, withExtension: nil) == nil)
+        let source = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Sources/CodexBarCore/Resources/Plugins")
+            .appendingPathComponent(BundledSucrase.name)
+        let expected = try Data(contentsOf: source)
+        let actual = try BundledSucrase.load(from: bundle)
+        #expect(Data(actual.utf8) == expected)
+    }
+
+    @Test
+    func `packed Sucrase rejects truncation corruption and trailing bytes`() throws {
+        let bundle = try #require(CodexBarCoreResources.bundle)
+        let url = try #require(bundle.url(forResource: BundledSucrase.name, withExtension: "blood"))
+        let packed = try Data(contentsOf: url)
+        var corrupt = packed
+        corrupt[packed.count / 2] ^= 1
+        for bytes in [Data(), packed.dropLast(), corrupt, packed + Data([0])] {
+            #expect(throws: ProviderPluginError.self) { try BundledSucrase.decode(bytes) }
+        }
+    }
+
+    @Test
+    func `available engines execute the same bundled Sucrase transform`() throws {
+        let bundle = try #require(CodexBarCoreResources.bundle)
+        let sucraseSource = try BundledSucrase.load(from: bundle)
         let output = try QuickJSProviderPluginEngine.transpileTypeScript(
             source: "const percentage: number = 37;",
             sucraseSource: sucraseSource)
 
         #expect(output.contains("const percentage = 37"))
         #expect(!output.contains(": number"))
+        #if canImport(JavaScriptCore)
+        let javaScriptCore = try UserProviderPluginLoader.transpileTypeScriptWithJavaScriptCore(
+            source: "const percentage: number = 37;",
+            sucraseSource: sucraseSource)
+        #expect(javaScriptCore == output)
+        #endif
     }
 
     @Test
@@ -88,5 +115,20 @@ struct UserProviderPluginPortableTests {
 
         #expect(snapshot.primary?.usedPercent == 37)
         #expect(plugin.transpiledCacheURL != nil)
+        #expect(!plugin.transpileCacheHit)
+        // A cache hit still needs the runtime prelude but must never open Sucrase.
+        let bundle = try #require(CodexBarCoreResources.bundle)
+        let copy = root.appendingPathComponent("Fixture.bundle")
+        try FileManager.default.copyItem(at: bundle.bundleURL, to: copy)
+        let fixture = try #require(Bundle(url: copy))
+        let packed = try #require(fixture.url(forResource: BundledSucrase.name, withExtension: "blood"))
+        try Data([0]).write(to: packed, options: .atomic)
+        let warm = UserProviderPluginLoader(
+            providersDirectory: providers, cacheDirectory: cache, transport: nil, resourceBundle: fixture)
+        let cached = try warm.load(fileURL: pluginURL)
+        #expect(cached.transpileCacheHit)
+        #expect(cached.transpiledCacheURL == plugin.transpiledCacheURL)
+        try Data((source + "\n").utf8).write(to: pluginURL)
+        #expect(throws: ProviderPluginError.self) { try warm.load(fileURL: pluginURL) }
     }
 }

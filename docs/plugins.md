@@ -214,6 +214,23 @@ Transpiled output is cached in `~/Library/Caches/CodexBar/plugins/` under a file
 and the Sucrase version. An unchanged file is a cache hit; any source or compiler-version change produces a new key.
 Transpile failures appear as that plugin's Settings error.
 
+### Rebuilding the bundled compiler
+
+The root CodexBarCore package ships only the checked-in `.js.blood` resource. The standalone PaceBar
+package has no plugin engine. Keep the vendored `.min.js` for Node-based plugin generation and keep the
+[license notices](THIRD_PARTY_LICENSES.md). Ordinary Swift builds need system zlib (on Debian install
+`zlib1g-dev`, for static targets provide the target headers and libz.a). They need no Blood toolchain.
+
+Run `python3 Scripts/pack-sucrase.py` to verify the exact stream and compare its decoded bytes with the
+vendored source. To repack, run `python3 Scripts/pack-sucrase.py --write` with Blood 0.0.23 at
+`~/.local/opt/blood-0.0.23/blood` or set `BLOOD` to its absolute path. The script builds a disposable
+level-9 DEFLATE packer and adds the zlib header and Adler-32 trailer. `Scripts/regenerate-sucrase-bundle.sh`
+also verifies or rewrites the pack when reproducing the npm source. For an intentional upgrade, review
+the version, SwiftPM exclusion and source pins first, then update the packed digest and sizes in
+`BundledSucrase.swift` and the verification script. Run `swift test --filter UserProviderPluginPortableTests`.
+The decoder checks the stream digest and exact output size only on a cache miss or resource smoke check.
+The app and helper share one bundle. Verify staging with `python3 Scripts/pack-sucrase.py --app /path/to/CodexBar.app`.
+
 ## Install, approve, run, and delete
 
 1. Open **Settings → Plugins** and choose **Install…**, or copy one `.js`/`.ts` file into the providers directory.

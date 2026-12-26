@@ -13,6 +13,7 @@ case "$MODE" in
     CHECK_ONLY=0
     ;;
   check | --check)
+    python3 "${ROOT_DIR}/Scripts/pack-sucrase.py"
     CHECK_ONLY=1
     ;;
   *)

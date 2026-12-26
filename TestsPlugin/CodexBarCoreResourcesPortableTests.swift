@@ -39,6 +39,29 @@ struct CodexBarCoreResourcesPortableTests {
         #expect(Self.canonicalPathComponents(symlinkBundle.bundleURL) == expectedPath)
     }
 
+    @Test
+    func `packaged helper loads Sucrase through the shared resource link without a build directory`() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let helpers = root.appendingPathComponent("Contents/Helpers")
+        let resources = root.appendingPathComponent("Contents/Resources")
+        try FileManager.default.createDirectory(at: helpers, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        try FileManager.default.createDirectory(at: resources, withIntermediateDirectories: true)
+        let name = "CodexBar_CodexBarCore.bundle"
+        let source = try #require(CodexBarCoreResources.bundle)
+        try FileManager.default.copyItem(
+            at: source.bundleURL.resolvingSymlinksInPath(),
+            to: resources.appendingPathComponent(name))
+        try FileManager.default.createSymbolicLink(
+            atPath: helpers.appendingPathComponent(name).path,
+            withDestinationPath: "../Resources/\(name)")
+        let resolved = try #require(CodexBarCoreResources.resolve(
+            mainBundle: .main,
+            executableURL: helpers.appendingPathComponent("CodexBarCLI"),
+            swiftPMBuildDirectory: nil))
+        _ = try BundledSucrase.load(from: resolved)
+    }
+
     private static func canonicalPathComponents(_ url: URL) -> [String] {
         url.resolvingSymlinksInPath().standardizedFileURL.pathComponents
     }

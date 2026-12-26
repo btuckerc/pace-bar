@@ -37,10 +37,12 @@ case "$MODE" in
       echo "error: vendored bundle ${VENDORED_SHA256} does not match reproducible build ${EXPECTED_SHA256}" >&2
       exit 1
     fi
+    python3 "$ROOT_DIR/Scripts/pack-sucrase.py"
     echo "ok: vendored sucrase bundle matches reproducible build (${EXPECTED_SHA256})"
     ;;
   write | --write)
     cp "${WORK_DIR}/sucrase.min.js" "$OUTPUT_FILE"
+    python3 "$ROOT_DIR/Scripts/pack-sucrase.py" --write
     echo "wrote ${OUTPUT_FILE} (${EXPECTED_SHA256})"
     ;;
   *)

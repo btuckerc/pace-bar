@@ -32,14 +32,18 @@ public enum CodexBarCoreResourceSmoke {
         if bundle.url(forResource: "provider-plugin-prelude", withExtension: "js") == nil {
             failures.append("provider-plugin-prelude.js missing from \(bundle.bundleURL.path)")
         }
-        let sucrase = "sucrase-\(UserProviderPluginLoader.sucraseVersion).min"
-        if bundle.url(forResource: sucrase, withExtension: "js") == nil {
-            failures.append("\(sucrase).js missing from \(bundle.bundleURL.path)")
+        if bundle.url(forResource: BundledSucrase.name, withExtension: nil) != nil {
+            failures.append("Unexpected plaintext \(BundledSucrase.name)")
+        }
+        do {
+            _ = try BundledSucrase.load(from: bundle)
+        } catch {
+            failures.append("Sucrase load failed: \(error)")
         }
 
         let pluginNames = bundle.paths(forResourcesOfType: "js", inDirectory: nil)
             .map { URL(fileURLWithPath: $0).deletingPathExtension().lastPathComponent }
-            .filter { $0 != "provider-plugin-prelude" && $0 != sucrase }
+            .filter { $0 != "provider-plugin-prelude" }
             .sorted()
         if pluginNames.isEmpty {
             failures.append("no bundled provider plugin scripts found in \(bundle.bundleURL.path)")
