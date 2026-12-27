@@ -23,7 +23,7 @@ if len(raw) != 295215 or hashlib.sha256(raw).hexdigest() != source_hash:
     raise SystemExit("Unexpected Sucrase input. Review source and update decoder pins before packing.")
 
 if args.write:
-    compiler = os.environ.get("BLOOD", Path.home() / ".local/opt/blood-0.0.23/blood")
+    compiler = os.environ.get("BLOOD", Path.home() / ".local/opt/blood-0.0.24/blood")
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         project = shutil.copytree(scripts / "sucrase-pack", root / "pack")
@@ -37,7 +37,7 @@ else:
 
 digest = hashlib.sha256(packed).hexdigest()
 if not args.write and digest != "de8db4f8bb6519237abef25d4bed3e3fead20b56b939f1c220f8d14c4eaa8c10":
-    raise SystemExit("Unexpected Blood stream. Run Scripts/pack-sucrase.py --write with Blood 0.0.23.")
+    raise SystemExit("Unexpected Blood stream. Run Scripts/pack-sucrase.py --write with Blood 0.0.24.")
 
 if args.app:
     bundle = "CodexBar_CodexBarCore.bundle"

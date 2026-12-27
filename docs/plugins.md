@@ -222,8 +222,8 @@ package has no plugin engine. Keep the vendored `.min.js` for Node-based plugin 
 `zlib1g-dev`, for static targets provide the target headers and libz.a). They need no Blood toolchain.
 
 Run `python3 Scripts/pack-sucrase.py` to verify the exact stream and compare its decoded bytes with the
-vendored source. To repack, run `python3 Scripts/pack-sucrase.py --write` with Blood 0.0.23 at
-`~/.local/opt/blood-0.0.23/blood` or set `BLOOD` to its absolute path. The script builds a disposable
+vendored source. To repack, run `python3 Scripts/pack-sucrase.py --write` with Blood 0.0.24 at
+`~/.local/opt/blood-0.0.24/blood` or set `BLOOD` to its absolute path. The script builds a disposable
 level-9 DEFLATE packer and adds the zlib header and Adler-32 trailer. `Scripts/regenerate-sucrase-bundle.sh`
 also verifies or rewrites the pack when reproducing the npm source. For an intentional upgrade, review
 the version, SwiftPM exclusion and source pins first, then update the packed digest and sizes in
