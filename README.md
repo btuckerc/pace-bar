@@ -14,6 +14,17 @@ Codex, Claude, local inference, and OpenRouter in one quiet macOS menu bar.
 
 Built with SwiftUI and AppKit. No third-party runtime dependencies, web views, or analytics. Cloud usage refreshes every five minutes; local cost estimates and host metrics every minute. Sampling slows down in Low Power Mode.
 
+## What do the numbers mean?
+
+| Question | Read this | Source |
+| --- | --- | --- |
+| How much subscription quota is left? | The ring for that account and its reset time | [Provider usage windows](PaceBar/docs/reference.md#accounts-and-data-fidelity) |
+| What would the same tokens cost at API rates? | **API equivalent** for 7 or 30 days | [Supported local session logs and list prices](PaceBar/docs/reference.md#independent-api-equivalent-cost) |
+| How much OpenRouter credit remains? | **Balance** | [OpenRouter account setup](PaceBar/docs/setup.md) |
+
+The API equivalent is an estimate. A missing local session can lower it
+without changing the remaining quota reported by the provider.
+
 ## Install the app
 
 Download the Apple Silicon ZIP from [GitHub Releases](https://github.com/btuckerc/pace-bar/releases/latest), unzip it, and move **Pace Bar.app** to **Applications**. Requires macOS 14 or later.
